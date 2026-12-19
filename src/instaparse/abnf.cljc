@@ -124,7 +124,12 @@ regexp = #\"#'[^'\\\\]*(?:\\\\.[^'\\\\]*)*'\"
              :else form))
          combinators))))
 
-#?(:clj
+#?(:bb
+   (def ^:private abnf-parser
+     (delay (red/apply-standard-reductions
+              :hiccup (cfg/ebnf (str abnf-grammar-common
+                                     abnf-grammar-clj-only)))))
+   :clj
    (def abnf-parser (red/apply-standard-reductions
                       :hiccup (cfg/ebnf (str abnf-grammar-common
                                              abnf-grammar-clj-only))))
@@ -244,7 +249,7 @@ If you give it a series of rules, it will give you back a grammar map.
 Useful for combining with other combinators."
   [spec & {:as opts}]
   (binding [cfg/*case-insensitive-literals* (:string-ci opts :default)]
-    (let [tree (gll/parse abnf-parser :rules-or-parser spec false)]
+    (let [tree (gll/parse #?(:bb @abnf-parser :default abnf-parser) :rules-or-parser spec false)]
       (cond
         (instance? instaparse.gll.Failure tree)
         (throw-runtime-exception
@@ -256,7 +261,7 @@ Useful for combining with other combinators."
         :else (rules->grammar-map (t/transform abnf-transformer tree))))))
 
 (defn build-parser [spec output-format]
-  (let [rule-tree (gll/parse abnf-parser :rulelist spec false)]
+  (let [rule-tree (gll/parse #?(:bb @abnf-parser :default abnf-parser) :rulelist spec false)]
     (if (instance? instaparse.gll.Failure rule-tree)
       (throw-runtime-exception
         "Error parsing grammar specification:\n"

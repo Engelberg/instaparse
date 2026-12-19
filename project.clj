@@ -6,7 +6,7 @@
   :dependencies [[org.clojure/clojure "1.11.1"]]
   ;; Give each source with :bb conditionals precedence over cljsee's generated .clj in Babashka.
   :filespecs
-  ~(for [name ["auto_flatten_seq" "cfg" "gll" "reduction" "repeat"]
+  ~(for [name ["abnf" "auto_flatten_seq" "cfg" "gll" "reduction" "repeat"]
          :let [path (str "instaparse/" name)
                file (clojure.java.io/file "src" (str path ".cljc"))]]
      {:type :bytes
