@@ -4,6 +4,14 @@
   :license {:name "Eclipse Public License"
             :url "http://www.eclipse.org/legal/epl-v10.html"}
   :dependencies [[org.clojure/clojure "1.11.1"]]
+  ;; Give each source with :bb conditionals precedence over cljsee's generated .clj in Babashka.
+  :filespecs
+  ~(for [name ["auto_flatten_seq" "cfg" "gll" "reduction" "repeat"]
+         :let [path (str "instaparse/" name)
+               file (clojure.java.io/file "src" (str path ".cljc"))]]
+     {:type :bytes
+      :path (str path ".bb")
+      :bytes (java.nio.file.Files/readAllBytes (.toPath file))})
   :resource-paths ["resources"]
   :profiles {:dev {:dependencies
                    [[org.clojure/clojurescript "1.11.132"]
