@@ -5,6 +5,7 @@
                                            instaparse.core-test
                                            instaparse.defparser-test
                                            instaparse.failure-test
+                                           instaparse.grammars
                                            instaparse.namespaced-nts-test
                                            instaparse.repeat-test]
                               _ (require '[clojure.test :refer [run-tests]])
