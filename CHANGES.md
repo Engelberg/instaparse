@@ -1,5 +1,15 @@
 # Instaparse Change Log
 
+## 1.5.1
+
+### Enhancements
+
+* Babashka support. Thanks to borkdude for the pull request!
+
+### Bugfixes
+
+* Fixed issue #241, which caused an exception in the failure reporting when \r was used by itself and not in the context of \r\n. Thanks jyn514 for the bug report.
+
 ## 1.5.0
 
 ### Enhancements
