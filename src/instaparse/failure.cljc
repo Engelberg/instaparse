@@ -3,14 +3,19 @@
   #?(:clj (:import java.io.BufferedReader java.io.StringReader))
   (:require [instaparse.print :as print]))
 
+(defn normalize-newlines [s]
+  ;; Treat CRLF and lone CR uniformly as LF
+  (-> s
+      (clojure.string/replace #"\r\n" "\n")
+      (clojure.string/replace #"\r" "\n")))
+
 (defn index->line-column
   "Takes an index into text, and determines the line and column info"
   [index text]
-  (loop [line 1, col 1, counter 0]
-    (cond
-      (= index counter) {:line line :column col}
-      (= \newline (get text counter)) (recur (inc line) 1 (inc counter))
-      :else (recur line (inc col) (inc counter)))))
+  (let [pre (normalize-newlines (subs (str text) 0 index))
+        line (inc (count (re-seq #"\n" pre)))
+        col (- (count pre) (.lastIndexOf ^String pre "\n"))]
+    {:line line :column col}))
 
 #?(:clj
    (defn get-line
@@ -21,7 +26,7 @@
    :cljs
    (defn get-line
      [n text]
-     (loop [chars (seq (clojure.string/replace text "\r\n" "\n"))
+     (loop [chars (seq (normalize-newlines text))
             n n]
        (cond
          (empty? chars) ""
