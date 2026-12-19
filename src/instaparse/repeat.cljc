@@ -10,7 +10,7 @@
      (:require-macros [instaparse.gll :refer [profile]])))
 
 (defn empty-result? [result]
-  (or (and (vector? result) (= (count result) 1))
+  (or (and (vector? result) (= (count result) 1) (not (afs/afs? result)))
       (and (map? result) (contains? result :tag) (empty? (get result :content)))
       (empty? result)))       
 
