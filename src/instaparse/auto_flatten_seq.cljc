@@ -285,9 +285,7 @@
 
 #?(:bb
    (do
-     (defn- mark-afs
-       ([v] (with-meta v {::afs true}))
-       ([v dirty] (with-meta v {::afs true ::dirty dirty})))
+     (defn- mark-afs [v] (with-meta v {::afs true}))
 
      (defn auto-flatten-seq [v] (mark-afs (vec v)))
 
@@ -297,20 +295,22 @@
 
      (defn true-count [v] (count v))
 
+     (defn convert-afs-to-seq [afs]
+       (if (afs? afs)
+         (let [m (not-empty (dissoc (meta afs) ::afs))
+               s (or (seq afs) ())]
+           (if m (with-meta s m) s))
+         afs))
+
      (extend-type clojure.lang.PersistentVector
        ConjFlat
        (conj-flat [self obj]
          (cond
            (nil? obj) self
-           (afs? obj)
-           (cond
-             (zero? (count self)) obj
-             (<= (count obj) threshold)
-             (mark-afs (into self obj) (or (::dirty (meta self)) (::dirty (meta obj))))
-             :else
-             (mark-afs (conj self obj) true))
-           :else
-           (mark-afs (conj self obj) (::dirty (meta self)))))
+           (afs? obj) (if (zero? (count self))
+                        obj
+                        (mark-afs (into self obj)))
+           :else (mark-afs (conj self obj))))
        (cached? [_] false)))
    :default
    (do
@@ -551,10 +551,7 @@
 
 #?(:bb
    (defn convert-afs-to-vec [afs]
-     (if (::dirty (meta afs))
-       (with-meta (persistent! (flat-vec-helper (transient []) afs))
-                  (dissoc (meta afs) ::afs ::dirty))
-       (with-meta afs (dissoc (meta afs) ::afs ::dirty))))
+     (with-meta afs (not-empty (dissoc (meta afs) ::afs))))
    :default
    (defn convert-afs-to-vec [^AutoFlattenSeq afs]
      (cond

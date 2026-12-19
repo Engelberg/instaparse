@@ -1,8 +1,14 @@
 {:paths ["src" "test"]
  :tasks {test:bb {:doc "Run tests in babashka"
-                  :task (let [result (do (require '[clojure.test :refer [run-tests]])
-                                        (require 'instaparse.core-test)
-                                        (require 'instaparse.failure-test)
-                                        ((resolve 'run-tests) 'instaparse.core-test 'instaparse.failure-test))]
+                  :task (let [namespaces '[instaparse.abnf-test
+                                           instaparse.auto-flatten-seq-test
+                                           instaparse.core-test
+                                           instaparse.defparser-test
+                                           instaparse.failure-test
+                                           instaparse.namespaced-nts-test
+                                           instaparse.repeat-test]
+                              _ (require '[clojure.test :refer [run-tests]])
+                              _ (run! require namespaces)
+                              result (apply (resolve 'run-tests) namespaces)]
                           (when-not (and (zero? (:fail result)) (zero? (:error result)))
                             (System/exit 1)))}}}

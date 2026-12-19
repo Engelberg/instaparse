@@ -42,7 +42,10 @@
     :hiccup (afs/convert-afs-to-vec (afs/conj-flat (afs/auto-flatten-seq [(:key f)]) result))
     :enlive
     (let [content (afs/conj-flat afs/EMPTY result)]
-      {:tag (:key f), :content (if (zero? (count content)) nil content)})
+      {:tag (:key f), :content (if (zero? (count content))
+                                 nil
+                                 #?(:bb (afs/convert-afs-to-seq content)
+                                    :default content))})
     (f result)))
     
 (defn apply-standard-reductions 

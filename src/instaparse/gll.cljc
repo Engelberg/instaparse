@@ -987,7 +987,8 @@
         parser (nt start)]
     (start-parser tramp parser partial?)
     (if-let [all-parses (run tramp)]
-      all-parses 
+      #?(:bb (map afs/convert-afs-to-seq all-parses)
+         :default all-parses)
       (with-meta () 
         (fail/augment-failure @(:failure tramp) text))))) 
 
@@ -997,7 +998,8 @@
         parser (nt start)]
     (start-parser tramp parser partial?)
     (if-let [all-parses (run tramp)]
-      (first all-parses) 
+      #?(:bb (afs/convert-afs-to-seq (first all-parses))
+         :default (first all-parses))
       (fail/augment-failure @(:failure tramp) text))))
 
 ;; The node builder function is what we use to build the failure nodes
@@ -1023,7 +1025,8 @@
     (log tramp "Parse failure. Restarting for total parse.")
     (start-parser tramp parser partial?)
     (if-let [all-parses (run tramp)]
-      all-parses
+      #?(:bb (map afs/convert-afs-to-seq all-parses)
+         :default all-parses)
       (list (build-total-failure-node node-builder start text)))))
 
 (defn merge-meta
@@ -1052,7 +1055,8 @@ rather than overwriting the metamap entirely."
     (log tramp "Parse failure. Restarting for total parse.")
     (start-parser tramp parser partial?)
     (if-let [all-parses (run tramp)]
-      (first all-parses)
+      #?(:bb (afs/convert-afs-to-seq (first all-parses))
+         :default (first all-parses))
       (build-total-failure-node node-builder start text))))
 
 (defn parse-total 

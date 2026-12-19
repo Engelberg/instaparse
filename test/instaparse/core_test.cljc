@@ -159,12 +159,10 @@
      <digit> = #'[0-9]'"
   :output-format :enlive)
 
-#?(:bb nil
-   :default
-   (insta/transform
-     {:word str,
-      :number (comp read-string str)}
-     (words-and-numbers-one-character-at-a-time "abc 123 def")))
+(insta/transform 
+  {:word str, 
+   :number (comp read-string str)}
+  (words-and-numbers-one-character-at-a-time "abc 123 def"))
 
 (def ambiguous
   (insta/parser
@@ -764,7 +762,7 @@
   (insta/parser (prn-str parser)))
 
 (deftest round-trip-test
-  (when-not bb? (are [p] (= (prn-str p) (prn-str (round-trip p)))
+  (are [p] (= (prn-str p) (prn-str (round-trip p)))
        as-and-bs
        as-and-bs-regex
        as-and-bs-variation1
@@ -798,7 +796,7 @@
        whitespace-or-comments
        words-and-numbers-auto-whitespace
        eat-a
-       int-or-double)))
+       int-or-double))
 
 (defn hiccup-line-col-spans [t]
   (if (sequential? t)
@@ -837,7 +835,6 @@
            '[(1 (1 "abc") (2 "def")) (3 (3 "g") (4 "h") (5 "i"))]))))
 
 (deftest print-test
-  (when-not bb?
   ;; In scenarios when AutoFlattenSeq or FlattenOnDemandVector is
   ;; returned to the user, does the parse output print properly?
   (let [parser-str "<paren-wrapped> = <'('> seq-of-A-or-B <')'>
@@ -859,7 +856,21 @@
       (is (= (with-out-str (println expected-output))
              (with-out-str (println actual-output))))
       (is (= (str expected-output)
-             (str actual-output)))))))
+             (str actual-output)))))
+  ;; Verify flat output and seq printing when >32 items follow a prefix
+  ;; in :enlive and hidden-root (:raw) modes
+  (let [input (str "x" (apply str (repeat 33 "a")))
+        expected-seq (cons "x" (repeat 33 "a"))
+        p-enlive (insta/parser "S = 'x' 'a'*" :output-format :enlive)
+        p-raw (insta/parser "<S> = 'x' 'a'*")]
+    (let [actual (:content (p-enlive input))]
+      (is (= 34 (count actual)))
+      (is (= expected-seq actual))
+      (is (= (pr-str expected-seq) (pr-str actual))))
+    (let [actual (p-raw input)]
+      (is (= 34 (count actual)))
+      (is (= expected-seq actual))
+      (is (= (pr-str expected-seq) (pr-str actual))))))
 
 (deftest invoke-test
   (let [parser (insta/parser "S = 'a'")

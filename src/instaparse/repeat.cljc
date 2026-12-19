@@ -155,7 +155,8 @@
               (gll/safe-with-meta
                 {:tag root-tag 
                  :content
-                 (afs/conj-flat (afs/conj-flat afs/EMPTY header-result) repeat-result)}
+                 #?(:bb (seq (afs/conj-flat (afs/conj-flat afs/EMPTY header-result) repeat-result))
+                    :default (afs/conj-flat (afs/conj-flat afs/EMPTY header-result) repeat-result))}
                 span-meta)
               :hiccup
               (gll/safe-with-meta
@@ -190,30 +191,33 @@
         output-format (:output-format parser)
         start-rule (get grammar start-production)]
     (profile (gll/clear!))
-    (cond
-      (= (:hide start-rule) true) failure-signal
-      (= (:red start-rule) red/raw-non-terminal-reduction)
-      (cond
-        (= (:tag start-rule) :star)
-        (repeat-parse grammar (:parser start-rule) output-format text)
-        (= (:tag start-rule) :plus)
-        (let [result (repeat-parse grammar (:parser start-rule) output-format text)]
-          (if (empty-result? result)
-            failure-signal
-            result))
-        :else (try-repeating-parse-strategy-with-header 
-                grammar text start-production start-rule output-format))
+    (let [result
+          (cond
+            (= (:hide start-rule) true) failure-signal
+            (= (:red start-rule) red/raw-non-terminal-reduction)
+            (cond
+              (= (:tag start-rule) :star)
+              (repeat-parse grammar (:parser start-rule) output-format text)
+              (= (:tag start-rule) :plus)
+              (let [result (repeat-parse grammar (:parser start-rule) output-format text)]
+                (if (empty-result? result)
+                  failure-signal
+                  result))
+              :else (try-repeating-parse-strategy-with-header 
+                      grammar text start-production start-rule output-format))
               
-      (= (:tag start-rule) :star)
-      (repeat-parse grammar (:parser start-rule) output-format start-production text)
-      (= (:tag start-rule) :plus)      
-      (let [result (repeat-parse grammar (:parser start-rule) output-format start-production text)]
-        (if (empty-result? result)
-          failure-signal
-          result))
+            (= (:tag start-rule) :star)
+            (repeat-parse grammar (:parser start-rule) output-format start-production text)
+            (= (:tag start-rule) :plus)      
+            (let [result (repeat-parse grammar (:parser start-rule) output-format start-production text)]
+              (if (empty-result? result)
+                failure-signal
+                result))
       
-      :else (try-repeating-parse-strategy-with-header 
-                grammar text start-production start-rule output-format))))
+            :else (try-repeating-parse-strategy-with-header 
+                    grammar text start-production start-rule output-format))]
+      #?(:bb (afs/convert-afs-to-seq result)
+         :default result))))
 
 (defn used-memory-optimization? [tree]
   (= :memory (-> tree meta :optimize)))
