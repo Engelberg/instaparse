@@ -1,5 +1,11 @@
 # Instaparse Change Log
 
+## 1.5.2
+
+### Enhancements
+
+* Faster startup in Babashka. Instaparse now builds the ABNF grammar parser on first use. Thanks to borkdude for [pull request #243](https://github.com/Engelberg/instaparse/pull/243)!
+
 ## 1.5.1
 
 ### Enhancements

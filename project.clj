@@ -1,4 +1,4 @@
-(defproject instaparse "1.5.1"
+(defproject instaparse "1.5.2"
   :description "Instaparse: No grammar left behind"
   :url "https://github.com/Engelberg/instaparse"
   :license {:name "Eclipse Public License"
